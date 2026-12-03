@@ -1,6 +1,6 @@
 ---
 name: enterprise-design
-description: The official Advertflair design system for building NEW enterprise web applications. Use this skill whenever building, styling, or theming any internal enterprise app, admin console, dashboard, portal, B2B SaaS interface, multi-role workspace, settings page, data table, or any production app UI for the company — even if the user does not explicitly say "design system." Targets React + Tailwind CSS and codifies the exact VaultVue tokens, typography (Urbanist + Inter), components, and dual light/dark theming. This is the standard for enterprise application builds ONLY. Do NOT use it for marketing sites, landing pages, generative/algorithmic art, posters, slide decks, or the generic frontend-design skill — those are separate. When both an enterprise app build and another design skill seem relevant, this one wins for the application UI.
+description: The official Advertflair design system for building NEW enterprise web applications, for Advertflair or rebranded for a client. Use this skill whenever building, styling, or theming any internal enterprise app, admin console, dashboard, portal, B2B SaaS interface, multi-role workspace, settings page, data table, or any production app UI for the company or its clients — even if the user does not explicitly say "design system." Starts by asking whose brand the build is for, so colours and fonts can be switched without changing the structure. Targets React + Tailwind CSS and codifies the exact VaultVue tokens, typography (Urbanist + Inter), components, and dual light/dark theming. This is the standard for enterprise application builds ONLY. Do NOT use it for marketing sites, landing pages, generative/algorithmic art, posters, slide decks, or the generic frontend-design skill — those are separate. When both an enterprise app build and another design skill seem relevant, this one wins for the application UI.
 ---
 
 # Enterprise Design System (VaultVue Standard)
@@ -95,6 +95,17 @@ Full values, light + dark, are in `references/tokens.md`. The semantic set:
 | `--ease` | motion curve | `cubic-bezier(.23,1,.32,1)` | same |
 
 ¹ Semantic colors are deepened in light mode so text/icons stay legible on white. As large fills with white text, the dark values also work — `references/tokens.md` documents the fill-vs-ink split.
+
+## Card and surface geometry (canon, added 2026-12-03)
+
+These bind every card, tile, panel, modal and sheet. The full rules and the implementation notes are in `UI-RULES.md` (section 2); the drop-in file is `af-geometry.css` at the repo root.
+
+1. **Squircle corners.** Always set `border-radius` and `corner-shape: squircle` together. Browsers without `corner-shape` fall back to round corners at the same radius. In Figma, use corner smoothing of about 60%.
+2. **Concentric nested radii.** Anything rounded inside a card derives its radius from the card: `inner = max(cardRadius - inset, cardRadius / 2)`. No hand-picked radius inside a card.
+3. **Buttons inside a card use the same formula,** so their corners share the card corner's centre. `--r-control` (pill, rounded or square) still sets the shape of controls that sit outside a card.
+4. **Button tiers.** Only image-generation buttons (P1) get the glow; see `advertflair-ux-motion` section 5c.
+
+Page and card layout follows `advertflair-information-hierarchy`. Changes to a screen that already ships follow `advertflair-ui-polish-pass`.
 
 ## Reference files
 

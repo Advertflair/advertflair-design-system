@@ -5,7 +5,7 @@ description: Advertflair standard for interaction design, motion and UX laws on 
 
 # Advertflair UX and Motion Standard
 
-v1.0 | 2026-11-16 | review quarterly.
+v1.2 | 2026-12-03 | review quarterly. (v1.1: corner-geometry-in-motion rules added; the geometry canon itself lives in `UI-RULES.md` and `enterprise-design`. v1.2: button tiers added, glow limited to image generation.)
 
 This skill decides how every Advertflair interface behaves and moves: how much to animate, how fast, how big targets are, how forgiving inputs are, and how it adapts to phone, tablet, desktop and large screens. It applies to every app, portal, showroom, tool page and marketing site we ship.
 
@@ -134,6 +134,37 @@ Rules:
 | Success | check icon draws or fades, 200 to 300ms | - | Celebrations only for rare, meaningful moments. |
 | Number change | instant, tabular numerals | - | Count-up animation only on marketing pages. |
 
+## 5b. Corner geometry during motion (mirrors the card canon)
+
+The card-corner canon is owned by `UI-RULES.md` (section 2) and `enterprise-design`, and binds here too: every card uses **squircle** corners (`border-radius` + `corner-shape: squircle`, circular fallback automatic), and every rounded child — the button included — derives its radius **concentrically**: `inner = max(cardRadius − inset, cardRadius / 2)`, so inner arcs share the card corner's center and never drop below half the card's radius. No hand-picked radius tokens inside cards.
+
+What this skill adds — how those corners behave in motion:
+- **Press and hover lift** (`scale(.97)`, `scale(1.02)`) use `transform` only, which preserves the concentric relationship automatically. Never fake a press by changing `border-radius`.
+- **Expanding-card / shared-element transitions** (dial 2+): both end states obey the formula, and any interpolated radius stays concentric mid-flight — a thumbnail growing into a detail view keeps squircle corners and the shared center throughout.
+- **Bottom sheets, drawers, modals** are cards: their top (or leading) corners are squircle, and controls inside them follow the concentric formula.
+- Radius is a **layout property for motion purposes**: never animate it on constantly-used elements, and in the rare transition that does animate it, keep both keyframes on the formula.
+
+## 5c. Button tiers (which buttons may glow)
+
+Every button on a screen has a tier. The tier decides its weight and its motion. Tier by what the button does, not by how important the team feels it is.
+
+| Tier | What it is | Treatment |
+|---|---|---|
+| P1 | Starts an AI image generation: generate, regenerate, re-render, upscale, run variations | The hero treatment: lift + travelling conic border + bloom. At most one per screen state. |
+| P2 | The primary action of the screen when it is not image generation: save, continue, export, download, deliver, publish | Standard solid primary button. Press feedback only. |
+| P3 | Secondary actions and secondary paths | Outline or quiet fill. |
+| P4 | Tertiary: cancel, back, dismiss, links inside text | Ghost or text button. |
+| Destructive | Delete, reset, anything that cannot be undone | Neutral at rest, red border and text on hover, zero lift. Never P1. |
+
+Rules for P1:
+- **Image generation only.** The glow means "this makes an image". Export, download and deliver are P2, however important they are. Used anywhere else it is distracting and the screen feels heavy.
+- **One at a time.** If two eligible actions are in view, the primary one keeps the treatment and the other drops to P2.
+- **No P1 is a valid screen.** A screen with no image generation has no hero button. Do not promote the nearest candidate to fill the slot.
+- **Gated when it spends.** Where the action spends credits, it renders quiet and disabled (no border animation, bloom or motion) until the approval condition is met, then lights up.
+- **Reduced motion:** the border stops turning and the lift is dropped; the static gradient and glow stay.
+
+The reference CSS for the P1 treatment is in `advertflair-ui-polish-pass` (move 5). The hover feedback for P2 to P4 follows the recipes in section 5.
+
 ## 6. The UX laws, as build rules
 
 **Fitts's law - big and close is fast.**
@@ -212,6 +243,8 @@ Reduced motion (`prefers-reduced-motion: reduce`): less, not none. Keep opacity 
 - Inputs that reject pasted or formatted values, or forms that clear on error.
 - Custom controls that ignore platform conventions (custom scrollbars, hijacked back button, scroll-jacking).
 - Colour as the only signal for state.
+- Plain circular corners on cards, hand-picked radii inside cards, an inner radius larger than its card's or below half of it, or a press/transition that breaks corner concentricity (section 5b).
+- The P1 glow on anything that is not image generation, more than one P1 in view, or any lift on a destructive button (section 5c).
 
 ## 9. Ship gate (all must pass)
 
@@ -228,3 +261,5 @@ Reduced motion (`prefers-reduced-motion: reduce`): less, not none. Keep opacity 
 - [ ] Checked on a real phone or a touch emulator, not only a resized desktop window.
 - [ ] `prefers-reduced-motion` handled; light and dark themes both checked.
 - [ ] Smooth at 4x CPU throttle.
+- [ ] Cards are squircle (`corner-shape: squircle` + radius fallback); every nested radius, buttons included, follows `max(cardRadius − inset, cardRadius / 2)` and stays concentric through press, hover and transitions (section 5b).
+- [ ] Every button has a tier; the P1 glow appears only on image generation, at most once per screen state (section 5c).

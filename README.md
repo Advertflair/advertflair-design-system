@@ -20,8 +20,12 @@ The production design system behind **advertflair.ai** and the Advertflair websi
 | `COMPONENTS.md` | Full 46-component list, one-command install for the rest, dependency list. |
 | `PATTERNS.md` | Shiny-CTA usage, hero/feature/CTA/nav templates, scroll gallery, contact form. |
 | `DESIGN-SYSTEM-GUIDE.md` | Implementation guide with examples. |
-| `skills/advertflair-ux-motion/` | **UX and motion standard** (v1.0): how much to animate, motion tokens, hit targets, UX laws and device rules. Installable as a Claude skill; `assets/motion.css` is the drop-in file. |
+| `UI-RULES.md` | **UI rule book**: every agreed app UI rule on one page, and which file owns each. Start here for app work. |
+| `af-geometry.css` | **Card geometry**: squircle corners and concentric nested radii. Geometry only; load before component CSS. |
+| `skills/advertflair-ux-motion/` | **UX and motion standard** (v1.2): how much to animate, motion tokens, hit targets, UX laws, device rules, corners in motion and button tiers. Installable as a Claude skill; `assets/motion.css` is the drop-in file. |
 | `skills/enterprise-design/` | **Enterprise app design skill**: tokens, components and layout for dashboards, portals and admin tools. Starts by asking whose brand the build is for. |
+| `skills/advertflair-information-hierarchy/` | **Information hierarchy** (v2.0): what goes where on a page, the card contract, status display, lists at scale. |
+| `skills/advertflair-ui-polish-pass/` | **Polish pass**: additive-only changes to a screen that already ships. Never changes tokens, copy, fields or behaviour. |
 | `skills/advertflair-ai-chat-ui/` | **AI chat and assistant standard**: anatomy, behaviour, voice, brand theming and review checklist for in-app helpers. |
 | `components/ai-chat/` | Ready-to-copy AI helper: `AiAssistant.tsx`, `Orb.tsx`, `brand.ts`, `ai-chat.css` (React + TypeScript, Lucide icons). |
 | `brand/` | **Client branding**: `client-brand.css` (the one file to edit per client), `BRANDING.md` (intake questions and steps), `check-contrast.mjs`. |
@@ -75,6 +79,22 @@ Every interface follows `skills/advertflair-ux-motion/SKILL.md`. Start with `ref
 
 The five rules: the more often something is used, the less it animates; app UI stays restrained (marketing pages may be expressive); token durations and curves only; 44px targets on touch and nothing that depends on hover; acknowledge every input within 100ms.
 
+### App UI rules
+Application screens follow `UI-RULES.md`. The short version:
+
+- **Cards are squircles** (`border-radius` plus `corner-shape: squircle`), and anything rounded inside a card uses `max(cardRadius - inset, cardRadius / 2)`. Buttons included.
+- **Only image-generation buttons glow.** Every other primary action is a standard solid button.
+- **Lay out by what the person decides first.** One fact once, state as chips, tables beyond about 20 items.
+- **Shipped screens change additively.** Wireframe first, protected Preview first.
+
+```html
+<link rel="stylesheet" href="af-geometry.css">  <!-- before component CSS -->
+<div class="af-card" style="--af-card-inset:16px; padding:16px">
+  <button class="af-btn">Save</button>
+</div>
+```
+The marketing `shiny-cta` and pill buttons below are unchanged; see the open questions in `UI-RULES.md`.
+
 ### Building for a client brand
 Same system, different colours and fonts. Answer the five questions in `brand/BRANDING.md`, copy `brand/client-brand.css`, edit the inputs at the top, and load it last:
 
@@ -89,7 +109,7 @@ Then run `node brand/check-contrast.mjs` with the client's colours. Spacing, com
 Copy `components/ai-chat/` into the app and follow `skills/advertflair-ai-chat-ui/SKILL.md` for wiring and the review checklist. It needs `react` and `lucide-react`. Colours come from the `--ai-*` tokens, which the brand file sets for you.
 
 ### Skills for Claude
-Copy the folders in `skills/` into your repo's `.claude/skills/` (shared through git) or `~/.claude/skills/` (personal). Use all three together: `enterprise-design` for look, `advertflair-ux-motion` for behaviour, `advertflair-ai-chat-ui` for assistants.
+Copy the folders in `skills/` into your repo's `.claude/skills/` (shared through git) or `~/.claude/skills/` (personal). Use them together: `enterprise-design` for look, `advertflair-ux-motion` for behaviour and button tiers, `advertflair-information-hierarchy` for layout, `advertflair-ui-polish-pass` for changes to shipped screens, `advertflair-ai-chat-ui` for assistants. `UI-RULES.md` summarises all of them.
 
 ### Dark mode toggle
 ```js

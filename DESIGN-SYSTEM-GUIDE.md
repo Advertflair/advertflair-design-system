@@ -83,6 +83,8 @@ Utility classes: `.eyebrow` (uppercase, 14px, 700, 0.1em), `.caption` (14px), an
 
 ## Buttons
 
+> Application UI follows the button tiers in `UI-RULES.md` (section 3): only image-generation buttons glow. The buttons below are the marketing-site set.
+
 ### Shiny CTA (hero)
 ```html
 <button class="shiny-cta">
@@ -102,6 +104,8 @@ Radius `360px`, padding `0.875rem 1.75rem`, font 14px/500, easing `cubic-bezier(
 ---
 
 ## Cards
+
+> Application cards follow the geometry canon in `UI-RULES.md` (section 2): squircle corners and concentric nested radii, shipped as `af-geometry.css`. The classes below are the marketing-site set.
 
 - `.card` - basic, padding 2rem, radius 14px, lifts 2px on hover.
 - `.glass-card` - rgba background + 12px blur, best on dark/gradient backgrounds.

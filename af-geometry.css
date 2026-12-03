@@ -1,0 +1,99 @@
+/* ============================================================================
+   Advertflair card and surface geometry  |  v1.0  |  2026-12-03
+   Rules: UI-RULES.md section 2.
+
+   Geometry only. This file sets corner shape and radius and nothing else:
+   no colour, type, padding, shadow or motion. Load it BEFORE component CSS,
+   so a component that needs its own shape (a nav pill, an avatar) still wins.
+
+   Variables are namespaced (--af-card-*) so they never collide with an app's
+   existing --r or --radius tokens.
+
+   Browser support: `corner-shape` is new. Browsers without it ignore the line
+   and draw ordinary round corners at the same radius, so both lines always
+   ship together. Review designs in one browser without it before sign-off.
+   ========================================================================== */
+
+:root,
+:host {
+  --af-card-r-sm: 16px;
+  --af-card-r-md: 24px;
+  --af-card-r-lg: 28px;
+  --af-card-r-xl: 36px;
+}
+
+/* ---------------------------------------------------------------------------
+   1. The card. Any rounded container: card, tile, panel, modal, sheet.
+      --af-card-inset is the gap between the card edge and its children
+      (normally the card's padding). Set it to match the real padding; this
+      file never sets padding itself.
+   ------------------------------------------------------------------------ */
+.af-card {
+  --af-card-radius: var(--af-card-r-md);
+  --af-card-inset: 24px;
+  --af-card-border: 0px;
+  border-radius: var(--af-card-radius);
+  corner-shape: squircle;
+}
+.af-card--sm { --af-card-radius: var(--af-card-r-sm); }
+.af-card--lg { --af-card-radius: var(--af-card-r-lg); }
+.af-card--xl { --af-card-radius: var(--af-card-r-xl); }
+
+/* ---------------------------------------------------------------------------
+   2. Concentric children.
+      inner = max(cardRadius - inset, cardRadius / 2)
+
+      - Named controls only. No blanket `button` or `img` selector: icon
+        buttons, switches, swatches, avatars, checkboxes, radios, range
+        sliders, nav pills and graph ports keep their own geometry.
+      - The control list sits inside :where(), which adds no specificity, so
+        the whole rule weighs one class and component rules can override it.
+      - Every var() has a fallback. Without one, using .af-concentric outside
+        a card would make the declaration invalid and reset the radius to 0.
+   ------------------------------------------------------------------------ */
+.af-concentric,
+.af-card :where(
+  .af-btn,
+  .af-input,
+  .af-card-media,
+  .af-card-panel,
+  select,
+  textarea,
+  input:where(
+    :not([type]),
+    [type="text"],
+    [type="search"],
+    [type="email"],
+    [type="url"],
+    [type="tel"],
+    [type="password"],
+    [type="number"]
+  )
+) {
+  border-radius: max(
+    calc(var(--af-card-radius, 24px) - var(--af-card-inset, 24px)),
+    calc(var(--af-card-radius, 24px) / 2)
+  );
+  corner-shape: squircle;
+}
+
+/* ---------------------------------------------------------------------------
+   3. Flush media. A cover image or header that touches the card's top edge
+      rounds only the touching corners. Inside a bordered card, set
+      --af-card-border to the border width so the inner curve sits one border
+      inside the outer one and no hairline shows.
+   ------------------------------------------------------------------------ */
+.af-concentric--flush {
+  border-radius:
+    calc(var(--af-card-radius, 24px) - var(--af-card-border, 0px))
+    calc(var(--af-card-radius, 24px) - var(--af-card-border, 0px))
+    0 0;
+  corner-shape: squircle;
+}
+
+/* ---------------------------------------------------------------------------
+   Not in this file, on purpose:
+   - No radius transition or animation. Press and hover use transform only.
+   - No padding, so existing layouts keep their spacing.
+   - No rule for controls outside a card. They keep the app's own tokens.
+   ------------------------------------------------------------------------ */
